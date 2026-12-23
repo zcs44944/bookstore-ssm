@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookStore.admin.order.dao.IOrderManageDao">
+
+    <select id="selectUserById" resultType="User">
+        select *from user
+        where id=#{id}
+    </select>
+
+    <resultMap id="orderMap" type="Order">
+        <id column="id" property="id"/>
+        <association property="user"
+                     javaType="User"
+                     select="selectUserById"
+                     column="user_id"/>
+    </resultMap>
+
+    <select id="selectOrderById" resultMap="orderMap">
+        select *from orders
+        where id=#{id}
+    </select>
+
+    <select id="selectProductById" resultType="Product">
+        select *from products
+        where id=#{id}
+    </select>
+
+    <resultMap id="orderitemMap" type="Orderitem">
+        <association property="order"
+                     javaType="Order"
+                     select="selectOrderById"
+                     column="order_id"/>
+        <association property="product"
+                     javaType="Product"
+                     select="selectProductById"
+                     column="product_id"/>
+    </resultMap>
+
+    <select id="findOrder" resultMap="orderMap">
+        select *from orders
+        <where>
+            <if test="id != null and id !=''">
+                id=#{id}
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                and receiverName=#{receiverName}
+            </if>
+        </where>
+        limit #{start},#{pageSize}
+    </select>
+
+    <select id="findOrderCount" resultType="int">
+        select count(*) from orders
+        <where>
+            <if test="id != null and id !=''">
+                id=#{id}
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                and receiverName=#{receiverName}
+            </if>
+        </where>
+    </select>
+
+    <select id="findOrderById" resultMap="orderMap">
+        select * from orders
+        where id=#{id}
+    </select>
+
+    <select id="findOrderitemById" resultMap="orderitemMap">
+        select *from orderitem
+        where order_id=#{id}
+    </select>
+
+     <delete id="removeOrderById">
+         delete from orders
+         where id=#{id}
+     </delete>
+
+    <delete id="removeOrderitemById">
+        delete from orderitem
+        where order_id=#{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookStore.client.product.dao.IProductDao">
+
+    <select id="findBookByCategory" resultType="Product">
+        select *from products
+        <where>
+            <if test="category != '全部商品目录'">
+                category=#{category}
+            </if>
+        </where>
+        limit #{start},#{pageSize}
+    </select>
+
+    <select id="findBookCount" resultType="int">
+        select count(*) from products
+        <where>
+            <if test="category != '全部商品目录'">
+                category=#{category}
+            </if>
+        </where>
+    </select>
+
+    <select id="findProductById" resultType="Product">
+        select *from products
+        where id=#{id}
+    </select>
+
+    <select id="findProductByName" resultType="Product">
+        select *from products
+        <where>
+            <if test="name != null and name != '' and name != '请输入书名'">
+                name like "%" #{name} "%"
+            </if>
+        </where>
+        limit #{start},#{pageSize}
+    </select>
+
+   <select id="findProductCount" resultType="int">
+       select count(*) from products
+       <where>
+           <if test="name != null and name != '' and name != '请输入书名'">
+               name like "%" #{name} "%"
+           </if>
+       </where>
+   </select>
+
+    <select id="selectRecentNotice" resultType="Notice">
+         select *from notice order by n_time desc limit 0,1
+    </select>
+
+    <select id="selectHotProduct" resultType="Product">
+        select products.id,products.name,products.imgurl,products.price,sum(orderitem.buynum) total
+        from orders,products,orderitem
+        where orders.paystate=1
+        and orders.ordertime > DATE_SUB(NOW(),INTERVAL 7 DAY)
+        and orderitem.order_id=orders.id
+        and orderitem.product_id=products.id
+        group by orders.id
+        order by total desc
+        limit 0,2
+    </select>
+</mapper>
+
+
+

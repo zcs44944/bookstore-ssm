@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookStore.client.user.dao.IUserDao">
+
+    <insert id="addUser">
+        insert into user(username,password,gender,email,telephone,introduce,activeCode)
+        values(#{username},#{password},#{gender},#{email},#{telephone},#{introduce},#{activeCode})
+    </insert>
+
+    <select id="findUserByNameAndPassword" resultType="User">
+        select *from user
+        where username=#{username}
+        and password=#{password}
+    </select>
+
+    <update id="active">
+        update user
+        set state=1
+        where activeCode=#{activeCode}
+    </update>
+    
+    <update id="modifyUserInfo">
+        update user
+        set gender=#{gender},telephone=#{telephone},password=#{password}
+        where id=#{id}
+    </update>
+
+    <select id="findUserById" resultType="User">
+        select *from user
+        where id=#{id}
+    </select>
+
+    <select id="findEmail" resultType="User">
+        select *from user
+        where email=#{email}
+    </select>
+
+    <select id="findUsername" resultType="User">
+        select *from user
+        where username=#{username}
+    </select>
+
+
+</mapper>
+
+
+

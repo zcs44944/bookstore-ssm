@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookStore.admin.product.dao.IBookDao">
+
+    <select id="selectUserById" resultType="User">
+        select *from user
+        where id=#{id}
+    </select>
+
+    <resultMap id="orderMap" type="Order">
+        <id column="id" property="id"/>
+        <association property="user"
+                     javaType="User"
+                     select="selectUserById"
+                     column="user_id"/>
+    </resultMap>
+
+    <select id="selectOrderById" resultMap="orderMap">
+        select *from orders
+        where id=#{id}
+    </select>
+
+    <select id="selectProductById" resultType="Product">
+        select *from products
+        where id=#{id}
+    </select>
+
+    <resultMap id="orderitemMap" type="Orderitem">
+        <association property="order"
+                     javaType="Order"
+                     select="selectOrderById"
+                     column="order_id"/>
+        <association property="product"
+                     javaType="Product"
+                     select="selectProductById"
+                     column="product_id"/>
+    </resultMap>
+
+   <select id="findProduct" resultType="Product">
+       select *from products
+       <where>
+           <if test="product.id != null and product.id != ''">
+               id=#{product.id}
+           </if>
+           <if test="product.category != null and product.category != '' ">
+               and category=#{product.category}
+           </if>
+           <if test="product.name != null and product.name != ''">
+               and name like "%" #{product.name} "%"
+           </if>
+           <if test="minprice != null and maxprice != null">
+               and price between #{minprice} and #{maxprice}
+           </if>
+           <if test="minprice != null and maxprice == null">
+               and price >= #{minprice}
+           </if>
+           <if test="maxprice != null and minprice == null">
+               and price  &lt;= #{maxprice}
+           </if>
+       </where>
+       limit #{start},#{pageSize}
+   </select>
+
+    <select id="findProductCount" resultType="int">
+        select count(*) from products
+        <where>
+            <if test="product.id != null and product.id != ''">
+                id=#{product.id}
+            </if>
+            <if test="product.category != null and product.category != '' ">
+                and category=#{product.category}
+            </if>
+            <if test="product.name != null and product.name != ''">
+                and name like "%"#{product.name}"%"
+            </if>
+            <if test="minprice != null and maxprice != null">
+                and price between #{minprice} and #{maxprice}
+            </if>
+            <if test="minprice != null and maxprice == null">
+                and price >= #{minprice}
+            </if>
+            <if test="maxprice != null and minprice == null">
+                and price  &lt;= #{maxprice}
+            </if>
+        </where>
+    </select>
+
+    <select id="findProductById" resultType="Product">
+        select *from products
+        where id=#{id}
+    </select>
+
+    <insert id="addProduct">
+        insert into products
+        values (#{id},#{name},#{price},#{category},#{pnum},#{imgurl},#{description})
+    </insert>
+
+    <update id="modifyProduct">
+        update products
+        set name=#{name},price=#{price},category=#{category},pnum=#{pnum},imgurl=#{imgurl},description=#{description}
+        where id=#{id}
+    </update>
+
+    <delete id="removeProductById">
+        delete from products
+        where id=#{id}
+    </delete>
+
+    <select id="findOrderByDate" resultType="Order">
+        select *from orders
+        where ordertime &gt;= #{starttime} and ordertime &lt;= #{endtime} and paystate=1;
+    </select>
+
+    <select id="findOrdritemById" resultMap="orderitemMap">
+        select *from orderitem
+        where order_id=#{id}
+    </select>
+
+    <resultMap id="topMap" type="Orderitem">
+        <id column="name" property="product.name"/>
+    </resultMap>
+
+    <select id="download" resultMap="topMap">
+        select products.name,sum(orderitem.buynum) buynum
+        from products,orders,orderitem
+        where paystate=1
+        and year (ordertime) = #{year}
+        and month(ordertime) = #{month}
+        and orderitem.order_id=orders.id
+        and orderitem.product_id=products.id
+        group by products.id
+        order by buynum desc
+    </select>
+
+</mapper>
