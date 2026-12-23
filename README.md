@@ -139,6 +139,20 @@ VALUES
 - 项目中部分页面模板、静态资源来自网络公开教程，版权归原作者所有；如有冒犯请联系删除。
 - 原始配置中涉及第三方的密钥、邮箱账号等敏感信息已在上传前移除并替换为占位符。
 
+## ☕ 支持一下
+
+<p align="center">
+  <i>代码不易，如果这个项目帮到了你，欢迎请我喝杯咖啡、给我加个油 ⚡</i>
+</p>
+
+<p align="center">
+  <img src="./assets/reward-code.png" width="190" alt="微信赞赏码" />
+</p>
+
+<p align="center">
+  <sub>📱 微信扫一扫 · 金额随意 · 感谢每一份支持 💛</sub>
+</p>
+
 ---
 
 <div align="center"><sub>整理自早期课程练习 · 仓库维护：<a href="https://github.com/zcs44944">zcs44944</a></sub></div>
